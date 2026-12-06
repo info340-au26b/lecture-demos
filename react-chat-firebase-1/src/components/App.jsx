@@ -2,6 +2,8 @@ import React, {useEffect, useState} from 'react';
 
 import { Routes, Route, Outlet, Navigate, useNavigate } from 'react-router';
 
+import { getDatabase, ref, set as firebaseSet, push as firebasePush, onValue } from 'firebase/database';
+
 import { HeaderBar } from './HeaderBar.jsx';
 
 import ChatPage from './ChatPage.jsx';
@@ -12,7 +14,7 @@ import INITIAL_CHAT_LOG from '../data/chat_log.json'
 import DEFAULT_USERS from '../data/users.json';
 
 function App(props) {
-  const [messageStateArray, setMessageStateArray] = useState(INITIAL_CHAT_LOG);
+  const [messageStateArray, setMessageStateArray] = useState([]);
   const [currentUser, setCurrentUser] = useState(DEFAULT_USERS[0]) //initialize;
 
   const navigateTo = useNavigate(); //navigation hook
@@ -23,6 +25,29 @@ function App(props) {
     changeUser(DEFAULT_USERS[1])
 
   }, []) //array is list of variables that will cause this to rerun if changed
+
+  useEffect(() => {
+    const db = getDatabase();
+    const allMessagesRef = ref(db, "allMessages");
+
+    onValue(allMessagesRef, (snapshot) => {
+      console.log("value has changed!");
+      const dataObj = snapshot.val()
+
+      const keyArray = Object.keys(dataObj);
+      const dataArray = keyArray.map((keyString) => {
+        const transformed = dataObj[keyString]
+        dataObj[keyString].key = keyString;
+        return transformed;
+      })
+    
+      setMessageStateArray(dataArray);
+      
+    })
+
+  }, [])
+
+
 
   const changeUser = (userObj) => {
     console.log("changing user to", userObj.userName);
@@ -42,7 +67,14 @@ function App(props) {
       "channel": channel
     }
     const newMessageArray = [...messageStateArray, newMessageObj];
-    setMessageStateArray(newMessageArray); //update state & rerender
+    //setMessageStateArray(newMessageArray); //update state & rerender
+
+    //put the message into the database
+    const db = getDatabase();
+    const testRef = ref(db, "allMessages");
+    //firebaseSet(testRef, newMessageObj);
+    firebasePush(testRef, newMessageObj);
+
   }
 
   return (
