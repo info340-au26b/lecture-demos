@@ -15,6 +15,7 @@
     "react": "^19.3.1",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1",
+    "react-firebaseui": "github:joelwross/firebaseui-web-react",
     "react-router": "^8.5.3"
   },
   "devDependencies": {
